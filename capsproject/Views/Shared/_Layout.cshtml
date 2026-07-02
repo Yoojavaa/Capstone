@@ -5,7 +5,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title - DriveWise</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -14,52 +13,38 @@
 </head>
 <body>
     <div class="app-shell">
-
-        <!-- ============ SIDEBAR ============ -->
         <aside class="sidebar">
             <div class="brand">
                 <div class="brand-icon"><i class="fa-solid fa-droplet"></i></div>
                 <div class="brand-text">
                     <span class="brand-name">DriveWise</span>
-                    <span class="brand-sub">Flood Monitoring System</span>
+                    <span class="brand-sub">Flood Monitoring & Navigation</span>
                 </div>
             </div>
 
             <nav class="nav-menu">
                 <a href="@Url.Action("Index", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-grid-2"></i><span>Dashboard</span>
+                    <i class="fa-solid fa-chart-line"></i><span>Monitoring</span>
                 </a>
                 <a href="@Url.Action("Map", "Dashboard")" class="nav-item">
                     <i class="fa-solid fa-location-dot"></i><span>Live Map</span>
+                </a>
+                <a href="@Url.Action("RoutePlanner", "Dashboard")" class="nav-item">
+                    <i class="fa-solid fa-route"></i><span>Safe Route</span>
                 </a>
                 <a href="@Url.Action("Sensors", "Dashboard")" class="nav-item">
                     <i class="fa-solid fa-water"></i><span>Sensors</span>
                 </a>
                 <a href="@Url.Action("Alerts", "Dashboard")" class="nav-item">
                     <i class="fa-solid fa-bell"></i><span>Alerts</span>
-                    <span class="nav-badge">@(ViewBag.UnreadAlerts ?? 7)</span>
-                </a>
-                <a href="@Url.Action("RoutePlanner", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-route"></i><span>Route Planner</span>
-                </a>
-                <a href="@Url.Action("Reports", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-file-lines"></i><span>Reports</span>
-                </a>
-                <a href="@Url.Action("Logs", "Dashboard")" class="nav-item">
-                    <i class="fa-regular fa-circle-question"></i><span>Logs</span>
-                </a>
-                <a href="@Url.Action("Users", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-users"></i><span>Users</span>
-                </a>
-                <a href="@Url.Action("Settings", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-gear"></i><span>Settings</span>
+                    <span class="nav-badge" id="navAlertBadge">@(ViewBag.UnreadAlerts ?? 0)</span>
                 </a>
             </nav>
 
             <div class="sidebar-footer">
                 <div class="system-status-card">
                     <span class="status-title">System Status</span>
-                    <span class="status-line"><i class="fa-solid fa-circle status-dot"></i> All Systems Online</span>
+                    <span class="status-line"><i class="fa-solid fa-circle status-dot"></i> Real-time monitoring active</span>
                 </div>
                 <div class="clock-card">
                     <span class="clock-time" id="clockTime">--:--:-- --</span>
@@ -68,30 +53,33 @@
             </div>
         </aside>
 
-        <!-- ============ MAIN ============ -->
         <div class="main-area">
             <header class="topbar">
                 <div class="topbar-left">
                     <button class="icon-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
-                    <span class="welcome-text">Welcome, Admin <i class="fa-solid fa-circle-check verified"></i></span>
+                    <span class="welcome-text">Welcome, @(User.FindFirst("FullName")?.Value ?? "Driver")</span>
                 </div>
                 <div class="topbar-right">
                     <div class="city-select">
                         <i class="fa-solid fa-location-dot"></i>
                         <span>Davao City</span>
-                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
-                    <button class="icon-btn bell-btn" aria-label="Notifications">
+                    <button class="icon-btn bell-btn" aria-label="Notifications" onclick="location.href='@Url.Action("Alerts", "Dashboard")'">
                         <i class="fa-solid fa-bell"></i>
-                        <span class="bell-count">@(ViewBag.UnreadAlerts ?? 7)</span>
+                        <span class="bell-count" id="bellAlertCount">@(ViewBag.UnreadAlerts ?? 0)</span>
                     </button>
-                    <div class="admin-chip">
-                        <div class="avatar"><i class="fa-solid fa-user"></i></div>
-                        <div class="admin-meta">
-                            <span class="admin-name">Admin</span>
-                            <span class="admin-role">Administrator</span>
+                    <div class="user-chip">
+                        <div class="avatar"><i class="fa-solid fa-car"></i></div>
+                        <div class="user-meta">
+                            <span class="user-name">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
+                            <span class="user-role">Driver</span>
                         </div>
-                        <i class="fa-solid fa-chevron-down"></i>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="logout-btn" title="Sign out" aria-label="Sign out">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                            </button>
+                        </form>
                     </div>
                 </div>
             </header>
@@ -106,8 +94,7 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
-    <script src="~/Scripts/dashboard.js"></script>
     @RenderSection("scripts", required: false)
+    <script src="~/js/dashboard.js"></script>
 </body>
 </html>

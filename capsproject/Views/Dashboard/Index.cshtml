@@ -43,11 +43,11 @@
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon icon-blue"><i class="fa-solid fa-cloud-rain"></i></div>
+        <div class="stat-icon icon-red"><i class="fa-solid fa-bell"></i></div>
         <div class="stat-body">
-            <span class="stat-label">Rainfall (Today)</span>
-            <span class="stat-value text-blue">@Model.RainfallTodayMm.ToString("0.0") mm</span>
-            <span class="stat-sub">@Model.RainfallDescription</span>
+            <span class="stat-label">Active Alerts</span>
+            <span class="stat-value text-red">@Model.UnreadAlerts</span>
+            <span class="stat-sub">Warning + Danger zones</span>
         </div>
     </div>
 </section>
@@ -67,7 +67,7 @@
                 <div class="traffic-toggle">
                     <span>Traffic Layer</span>
                     <label class="switch">
-                        <input type="checkbox" checked />
+                        <input type="checkbox" />
                         <span class="slider-pill"></span>
                     </label>
                 </div>
@@ -112,7 +112,7 @@
             <div class="panel table-panel">
                 <div class="panel-header">
                     <h3>Sensor Status</h3>
-                    <a href="#" class="view-all-link">View All</a>
+                    <a href="@Url.Action("Sensors", "Dashboard")" class="view-all-link">View All</a>
                 </div>
                 <div class="table-scroll">
                     <table class="sensor-table">
@@ -133,7 +133,10 @@
                                     <td><span class="row-id">@s.Code</span></td>
                                     <td>@s.Location</td>
                                     <td>@(s.WaterLevelCm) cm</td>
-                                    <td><span class="status-pill pill-@statusClass">@s.Status.ToString().ToUpper()</span></td>
+                                    <td>
+                                        <span class="status-pill pill-@statusClass">@s.Status.ToString().ToUpper()</span>
+                                        <br /><small class="passability-hint">@s.Passability</small>
+                                    </td>
                                     <td>@s.UpdatedAt.ToString("hh:mm tt")</td>
                                 </tr>
                             }
@@ -150,57 +153,61 @@
         <div class="panel alerts-panel">
             <div class="panel-header">
                 <h3>Recent Alerts</h3>
-                <a href="#" class="view-all-link">View All</a>
+                <a href="@Url.Action("Alerts", "Dashboard")" class="view-all-link">View All</a>
             </div>
             <div class="alert-list">
-                @foreach (var a in Model.RecentAlerts)
+                @if (Model.RecentAlerts.Any())
                 {
-                    var statusClass = a.Status.ToString().ToLower();
-                    <div class="alert-item alert-@statusClass">
-                        <i class="@(a.Status == DriveWise.Models.SensorStatus.Normal ? "fa-solid fa-circle-check" : "fa-solid fa-triangle-exclamation")"></i>
-                        <div class="alert-body">
-                            <span class="alert-loc">@a.Location</span>
-                            <span class="alert-detail">
-                                Water level: @(a.WaterLevelCm) cm
-                                <span class="status-word status-word-@statusClass">(@a.Status.ToString().ToUpper())</span>
-                            </span>
+                    @foreach (var a in Model.RecentAlerts)
+                    {
+                        var statusClass = a.Status.ToString().ToLower();
+                        <div class="alert-item alert-@statusClass">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div class="alert-body">
+                                <span class="alert-loc">@a.Location</span>
+                                <span class="alert-detail">
+                                    @a.WaterLevelCm cm — @a.Passability
+                                    <span class="status-word status-word-@statusClass">(@a.Status.ToString().ToUpper())</span>
+                                </span>
+                            </div>
+                            <span class="alert-time">@a.RaisedAt.ToString("hh:mm tt")</span>
                         </div>
-                        <span class="alert-time">@a.RaisedAt.ToString("hh:mm tt")</span>
-                    </div>
+                    }
+                }
+                else
+                {
+                    <p style="padding:12px;color:var(--text-muted);font-size:13px;">All sensors normal. No flood alerts.</p>
                 }
             </div>
         </div>
 
-        <div class="panel weather-panel">
-            <h3>Weather &ndash; @Model.CityName</h3>
-            <div class="weather-main">
-                <div class="weather-icon"><i class="fa-solid fa-cloud-rain"></i></div>
-                <span class="weather-temp">@(Model.Weather.TemperatureC)&deg;C</span>
+        <div class="panel threshold-panel">
+            <h3>Road Passability Thresholds</h3>
+            <p class="threshold-desc">Water levels are classified using C# conditional logic against SQL Server threshold settings.</p>
+            <div class="passability-legend">
+                <div class="pass-item pass-green">
+                    <i class="fa-solid fa-circle"></i>
+                    <div>
+                        <strong>Green — Passable</strong>
+                        <span>&lt; @Model.NormalThresholdCm cm</span>
+                    </div>
+                </div>
+                <div class="pass-item pass-yellow">
+                    <i class="fa-solid fa-circle"></i>
+                    <div>
+                        <strong>Yellow — Caution</strong>
+                        <span>@Model.NormalThresholdCm – @Model.WarningThresholdCm cm</span>
+                    </div>
+                </div>
+                <div class="pass-item pass-red">
+                    <i class="fa-solid fa-circle"></i>
+                    <div>
+                        <strong>Red — Not Passable</strong>
+                        <span>&gt; @Model.WarningThresholdCm cm</span>
+                    </div>
+                </div>
             </div>
-            <span class="weather-condition">@Model.Weather.Condition</span>
-
-            <div class="weather-grid">
-                <div class="weather-stat"><span class="w-label">Humidity</span><span class="w-value">@($"{Model.Weather.HumidityPercent}%")</span></div>
-                <div class="weather-stat"><span class="w-label">Wind</span><span class="w-value">@Model.Weather.WindKmh km/h</span></div>
-                <div class="weather-stat"><span class="w-label">Rain Today</span><span class="w-value">@(@Model.Weather.RainTodayMm.ToString("0.0")) mm</span></div>
-                <div class="weather-stat"><span class="w-label">Forecast</span><span class="w-value text-red">@Model.Weather.Forecast</span></div>
-            </div>
-        </div>
-
-        <div class="panel route-panel">
-            <div class="panel-header">
-                <h3>Route Planner <span class="panel-sub">(Quick)</span></h3>
-                <i class="fa-solid fa-rotate-right refresh-icon"></i>
-            </div>
-            <div class="route-input">
-                <i class="fa-solid fa-location-dot pin-blue"></i>
-                <input type="text" placeholder="Enter Origin" />
-            </div>
-            <div class="route-input">
-                <i class="fa-solid fa-location-dot pin-red"></i>
-                <input type="text" placeholder="Enter Destination" />
-            </div>
-            <button class="find-route-btn"><i class="fa-solid fa-route"></i> Find Safe Route</button>
+            <p class="threshold-updated">Last updated: @Model.ServerTime.ToString("MMM dd, hh:mm tt")</p>
         </div>
 
     </div>
@@ -213,6 +220,7 @@
 }
 
 @section scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
         window.__waterLevelLabels = @Html.Raw(JsonSerializer.Serialize(Model.WaterLevelHistory.Select(p => p.TimeLabel)));
@@ -230,6 +238,7 @@
             lng = s.Lng,
             online = s.Online
         })));
+
     </script>
     <script src="~/js/leaflet-map.js"></script>
 }

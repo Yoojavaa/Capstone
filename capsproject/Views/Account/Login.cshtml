@@ -1,0 +1,81 @@
+@model capsproject.Models.LoginViewModel
+
+@{
+
+    ViewData["Title"] = "Sign In";
+
+    Layout = "_AuthLayout";
+
+}
+
+
+
+<h2>Sign in</h2>
+
+<p class="auth-subtitle">Access safe route navigation and live flood maps.</p>
+
+
+
+<form asp-action="Login" method="post">
+
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+
+
+    <div class="auth-field">
+
+        <label asp-for="Email"></label>
+
+        <input asp-for="Email" class="auth-input" autocomplete="username" />
+
+        <span asp-validation-for="Email" class="field-error"></span>
+
+    </div>
+
+
+
+    <div class="auth-field">
+
+        <label asp-for="Password"></label>
+
+        <input asp-for="Password" class="auth-input" autocomplete="current-password" />
+
+        <span asp-validation-for="Password" class="field-error"></span>
+
+    </div>
+
+
+
+    <label class="auth-checkbox">
+
+        <input asp-for="RememberMe" />
+
+        <span asp-for="RememberMe"></span>
+
+    </label>
+
+
+
+    <button type="submit" class="auth-btn">Sign in</button>
+
+</form>
+
+
+
+<p class="auth-footer">
+
+    New driver? <a asp-action="Register">Create an account</a>
+
+</p>
+
+
+
+@section scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}
+
+

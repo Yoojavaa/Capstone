@@ -6,91 +6,44 @@
 <section class="page-section">
     <div class="section-header">
         <h1>Sensors</h1>
-        <p class="section-subtitle">Manage and monitor all sensor devices</p>
+        <p class="section-subtitle">Real-time water levels and color-coded road passability from SQL Server</p>
     </div>
 
-    <div class="content-placeholder">
-        <div class="placeholder-icon">
-            <i class="fa-solid fa-water"></i>
-        </div>
-        <h2>Sensor Management</h2>
-        <p>View, configure, and manage all water level sensors in the Davao City flood monitoring network.</p>
-
-        <div style="margin-top: 30px; text-align: left;">
-            <p><strong>Coming Soon:</strong></p>
-            <ul style="text-align: left; display: inline-block;">
-                <li>Sensor configuration interface</li>
-                <li>Real-time sensor data</li>
-                <li>Sensor health status</li>
-                <li>Battery and connectivity monitoring</li>
-            </ul>
-        </div>
+    <div class="panel">
+        <table class="sensor-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Location</th>
+                    <th>Water Level</th>
+                    <th>Status</th>
+                    <th>Road Passability</th>
+                    <th>Coordinates</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Sensors)
+                {
+                    var statusClass = s.Status.ToString().ToLower();
+                    <tr>
+                        <td>@s.Code</td>
+                        <td>@s.Location</td>
+                        <td>@s.WaterLevelCm cm</td>
+                        <td><span class="status-pill pill-@statusClass">@s.Status</span></td>
+                        <td><span class="status-pill pill-@statusClass">@s.Passability</span></td>
+                        <td>@s.Lat.ToString("F4"), @s.Lng.ToString("F4")</td>
+                        <td>@s.UpdatedAt.ToString("MMM dd, hh:mm tt")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </section>
 
 <style>
-    .page-section {
-        padding: 28px;
-    }
-
-    .section-header {
-        margin-bottom: 28px;
-    }
-
-    .section-header h1 {
-        font-size: 28px;
-        font-weight: 700;
-        color: var(--text-main);
-        margin: 0 0 4px 0;
-    }
-
-    .section-subtitle {
-        font-size: 14px;
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .content-placeholder {
-        background: var(--card-bg);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 60px 20px;
-        text-align: center;
-    }
-
-    .placeholder-icon {
-        font-size: 48px;
-        color: var(--blue);
-        margin-bottom: 16px;
-    }
-
-    .content-placeholder h2 {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--text-main);
-        margin: 0 0 8px 0;
-    }
-
-    .content-placeholder p {
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .content-placeholder ul {
-        color: var(--text-main);
-        list-style: none;
-        padding-left: 0;
-    }
-
-    .content-placeholder ul li {
-        padding: 6px 0;
-        color: var(--text-muted);
-    }
-
-    .content-placeholder ul li:before {
-        content: "✓ ";
-        color: var(--green);
-        font-weight: 700;
-        margin-right: 8px;
-    }
+    .page-section { padding: 28px; }
+    .section-header { margin-bottom: 20px; }
+    .section-header h1 { font-size: 28px; font-weight: 700; margin: 0 0 4px 0; }
+    .section-subtitle { font-size: 14px; color: var(--text-muted); margin: 0; }
 </style>

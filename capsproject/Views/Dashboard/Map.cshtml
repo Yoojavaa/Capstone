@@ -1,47 +1,42 @@
 @model DriveWise.Models.DashboardViewModel
+@using System.Text.Json
 @{
     ViewBag.Title = "Live Map";
 }
 
 <section class="page-section">
+    <div class="section-header">
+        <h1>Live Flood Map</h1>
+        <p class="section-subtitle">Real-time sensor locations and flood zones across Davao City</p>
+    </div>
 
-    <div class="content-placeholder">
-        <div class="placeholder-icon">
-            <i class="fa-solid fa-map"></i>
+    <div class="panel map-panel" style="min-height: 550px;">
+        <div class="panel-header">
+            <div class="panel-title-group">
+                <h3>Live Flood Map</h3>
+                <span class="live-badge"><i class="fa-solid fa-circle"></i> LIVE</span>
+            </div>
+            <div class="traffic-toggle">
+                <span>Overlay Layer</span>
+                <label class="switch">
+                    <input type="checkbox" />
+                    <span class="slider-pill"></span>
+                </label>
+            </div>
         </div>
-        <h2>Live Flood Map</h2>
-        <p>Interactive map showing real-time sensor locations and flood status across Davao City.</p>
-
-        <div class="panel map-panel" style="margin-top: 20px;">
-            <div class="panel-header">
-                <div class="panel-title-group">
-                    <h3>Live Flood Map</h3>
-                    <span class="live-badge"><i class="fa-solid fa-circle"></i> LIVE</span>
-                </div>
-                <div class="traffic-toggle">
-                    <span>Traffic Layer</span>
-                    <label class="switch">
-                        <input type="checkbox" checked />
-                        <span class="slider-pill"></span>
-                    </label>
-                </div>
-            </div>
-            <div class="map-canvas" id="floodMap"></div>
-            <div class="map-controls">
-                <button class="map-ctrl-btn" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
-                <button class="map-ctrl-btn" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button>
-                <button class="map-ctrl-btn" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button>
-            </div>
-            <div class="map-legend">
-                <span><i class="fa-solid fa-circle dot-green"></i> Normal (Green)</span>
-                <span><i class="fa-solid fa-circle dot-yellow"></i> Warning (Yellow)</span>
-                <span><i class="fa-solid fa-circle dot-red"></i> Danger (Red)</span>
-            </div>
+        <div id="floodMap" class="map-canvas"></div>
+        <div class="map-controls">
+            <button class="map-ctrl-btn" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+            <button class="map-ctrl-btn" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button>
+            <button class="map-ctrl-btn" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button>
+        </div>
+        <div class="map-legend">
+            <span><i class="fa-solid fa-circle dot-green"></i> Normal (Green)</span>
+            <span><i class="fa-solid fa-circle dot-yellow"></i> Warning (Yellow)</span>
+            <span><i class="fa-solid fa-circle dot-red"></i> Danger (Red)</span>
         </div>
     </div>
 </section>
-
-@using System.Text.Json
 
 @section styles {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
@@ -62,3 +57,11 @@
     </script>
     <script src="~/js/leaflet-map.js"></script>
 }
+
+<style>
+    .page-section { padding: 28px; }
+    .section-header { margin-bottom: 20px; }
+    .section-header h1 { font-size: 28px; font-weight: 700; margin: 0 0 4px 0; }
+    .section-subtitle { font-size: 14px; color: var(--text-muted); margin: 0; }
+    #floodMap { flex: 1; min-height: 500px; }
+</style>

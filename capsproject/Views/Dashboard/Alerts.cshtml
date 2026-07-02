@@ -1,96 +1,98 @@
 @model DriveWise.Models.DashboardViewModel
+@using capsproject.Models
 @{
     ViewBag.Title = "Alerts";
+    var alertLogs = ViewBag.AlertLogs as List<AlertLog> ?? new List<AlertLog>();
 }
 
 <section class="page-section">
     <div class="section-header">
         <h1>Alerts</h1>
-        <p class="section-subtitle">Flood alerts and emergency notifications</p>
+        <p class="section-subtitle">Flood alerts and SMS notification history</p>
     </div>
 
-    <div class="content-placeholder">
-        <div class="placeholder-icon">
-            <i class="fa-solid fa-bell"></i>
+    <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-header">
+            <h3>Active Flood Alerts</h3>
         </div>
-        <h2>Alert Management</h2>
-        <p>Configure and manage flood alert thresholds and emergency notifications.</p>
+        <div class="alert-list">
+            @if (Model.RecentAlerts.Any())
+            {
+                @foreach (var alert in Model.RecentAlerts)
+                {
+                    var statusClass = alert.Status.ToString().ToLower();
+                    <div class="alert-item alert-@statusClass">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <div class="alert-body">
+                            <span class="alert-loc">@alert.Location</span>
+                            <span class="alert-detail">
+                                @alert.WaterLevelCm cm — @alert.Passability
+                                <span class="status-word status-word-@statusClass">(@alert.Status.ToString().ToUpper())</span>
+                            </span>
+                        </div>
+                        <span class="alert-time">@alert.RaisedAt.ToString("hh:mm tt")</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p style="padding: 16px; color: var(--text-muted);">No active flood alerts.</p>
+            }
+        </div>
+    </div>
 
-        <div style="margin-top: 30px; text-align: left;">
-            <p><strong>Features:</strong></p>
-            <ul style="text-align: left; display: inline-block;">
-                <li>Real-time alerts and notifications</li>
-                <li>Alert history and logs</li>
-                <li>Configurable alert levels</li>
-                <li>Multi-channel notifications (SMS, Email)</li>
-            </ul>
+    <div class="panel">
+        <div class="panel-header">
+            <h3>SMS Alert Log</h3>
         </div>
+        <table class="sensor-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Recipient</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (alertLogs.Any())
+                {
+                    @foreach (var log in alertLogs)
+                    {
+                        var isSimulated = log.Message.StartsWith("[SIMULATED]", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td>@log.SentAt.ToLocalTime().ToString("MMM dd, hh:mm tt")</td>
+                            <td>@log.RecipientPhone</td>
+                            <td>@log.Message</td>
+                            <td>
+                                @if (isSimulated)
+                                {
+                                    <span class="status-pill pill-warning">Simulated</span>
+                                }
+                                else if (log.Success)
+                                {
+                                    <span class="status-pill pill-normal">Sent</span>
+                                }
+                                else
+                                {
+                                    <span class="status-pill pill-danger">Failed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="4" style="padding:16px;color:var(--text-muted);">No SMS alerts recorded yet.</td></tr>
+                }
+            </tbody>
+        </table>
     </div>
 </section>
 
 <style>
-    .page-section {
-        padding: 28px;
-    }
-
-    .section-header {
-        margin-bottom: 28px;
-    }
-
-    .section-header h1 {
-        font-size: 28px;
-        font-weight: 700;
-        color: var(--text-main);
-        margin: 0 0 4px 0;
-    }
-
-    .section-subtitle {
-        font-size: 14px;
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .content-placeholder {
-        background: var(--card-bg);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        padding: 60px 20px;
-        text-align: center;
-    }
-
-    .placeholder-icon {
-        font-size: 48px;
-        color: var(--red);
-        margin-bottom: 16px;
-    }
-
-    .content-placeholder h2 {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--text-main);
-        margin: 0 0 8px 0;
-    }
-
-    .content-placeholder p {
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .content-placeholder ul {
-        color: var(--text-main);
-        list-style: none;
-        padding-left: 0;
-    }
-
-    .content-placeholder ul li {
-        padding: 6px 0;
-        color: var(--text-muted);
-    }
-
-    .content-placeholder ul li:before {
-        content: "✓ ";
-        color: var(--red);
-        font-weight: 700;
-        margin-right: 8px;
-    }
+    .page-section { padding: 28px; }
+    .section-header { margin-bottom: 20px; }
+    .section-header h1 { font-size: 28px; font-weight: 700; margin: 0 0 4px 0; }
+    .section-subtitle { font-size: 14px; color: var(--text-muted); margin: 0; }
 </style>

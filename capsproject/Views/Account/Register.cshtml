@@ -1,0 +1,58 @@
+@model capsproject.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    Layout = "_AuthLayout";
+}
+
+<h2>Create driver account</h2>
+<p class="auth-subtitle">Register for flood monitoring, alerts, and safe route navigation.</p>
+
+<form asp-action="Register" method="post">
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+    <div class="auth-field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" class="auth-input" autocomplete="name" />
+        <span asp-validation-for="FullName" class="field-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="auth-input" autocomplete="email" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="auth-input" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" class="auth-input" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+    </div>
+
+    <div class="auth-field">
+        <label asp-for="PhoneNumber"></label>
+        <input asp-for="PhoneNumber" class="auth-input" autocomplete="tel" placeholder="+639XXXXXXXXX" />
+        <span asp-validation-for="PhoneNumber" class="field-error"></span>
+    </div>
+
+    <label class="auth-checkbox">
+        <input asp-for="AlertSmsEnabled" />
+        <span asp-for="AlertSmsEnabled"></span>
+    </label>
+
+    <button type="submit" class="auth-btn">Create account</button>
+</form>
+
+<p class="auth-footer">
+    Already registered? <a asp-action="Login">Sign in</a>
+</p>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
