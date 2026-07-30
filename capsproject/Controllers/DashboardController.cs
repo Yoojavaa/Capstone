@@ -24,7 +24,7 @@ namespace DriveWise.Controllers
 
         public async Task<ActionResult> Index()
         {
-            var model = await LoadDashboardAsync("Monitoring Dashboard");
+            var model = await LoadDashboardAsync("Driving Dashboard");
             return View(model);
         }
 

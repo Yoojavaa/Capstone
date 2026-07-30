@@ -4,12 +4,13 @@
 
 @section styles {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="~/css/route-planner.css" />
 }
 
 <section class="page-section route-planner-page">
     <div class="section-header">
         <h1>Safe Route Navigation</h1>
-        <p class="section-subtitle">Grab-style navigation that auto-reroutes around flooded streets — not traffic, but flood depth for your vehicle.</p>
+        <p class="section-subtitle">Grab-style navigation that auto-reroutes around flooded streets — calibrated specifically for your vehicle's wading limits.</p>
     </div>
 
     <div class="dashboard-grid route-planner-grid">
@@ -17,10 +18,12 @@
             <div class="panel-header">
                 <div class="panel-title-group">
                     <h3>Navigation Map</h3>
-                    <span class="live-badge"><i class="fa-solid fa-circle"></i> LIVE</span>
+                    <span class="live-badge"><i class="fa-solid fa-circle pulse-dot"></i> LIVE</span>
                 </div>
             </div>
+
             <div id="floodMap" class="map-canvas"></div>
+
             <div id="nav-overlay" class="nav-overlay" hidden>
                 <div class="nav-instruction-card">
                     <div class="nav-card-top">
@@ -31,15 +34,17 @@
                     <p id="nav-next-instruction" class="nav-next-instruction">Flood-safe route active</p>
                 </div>
             </div>
+
             <div class="map-controls">
                 <button class="map-ctrl-btn" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
                 <button class="map-ctrl-btn" aria-label="Zoom in"><i class="fa-solid fa-plus"></i></button>
                 <button class="map-ctrl-btn" aria-label="Zoom out"><i class="fa-solid fa-minus"></i></button>
             </div>
+
             <div class="map-legend">
                 <span><i class="fa-solid fa-circle dot-blue"></i> You are here</span>
-                <span><i class="fa-solid fa-circle dot-green"></i> Safe for your vehicle</span>
-                <span><i class="fa-solid fa-circle dot-red"></i> Flooded — auto-avoided</span>
+                <span><i class="fa-solid fa-circle dot-green"></i> Safe Route</span>
+                <span><i class="fa-solid fa-circle dot-red"></i> Flooded (Avoided)</span>
             </div>
         </div>
 
@@ -47,8 +52,9 @@
             <div class="panel-header">
                 <h3>Plan Your Route</h3>
             </div>
+            <div class="panel-body">
 
-            <label class="route-field-label">Starting point (must be in Davao)</label>
+            <label class="route-field-label">Starting Point (Davao Area)</label>
             <select id="route-origin-select" class="route-select">
                 <option value="">-- Use my GPS location --</option>
                 @foreach (var s in Model.Sensors)
@@ -62,7 +68,7 @@
             </div>
             <p id="gps-status" class="gps-hint">Pick a monitored Davao area above, or allow GPS if you are in Davao.</p>
 
-            <label class="route-field-label">Your vehicle</label>
+            <label class="route-field-label">Your Vehicle Type</label>
             <select id="vehicle-type" class="route-select">
                 @foreach (var v in VehiclePassabilityService.GetAll())
                 {
@@ -71,16 +77,39 @@
             </select>
             <p id="vehicle-hint" class="gps-hint">Flooded roads deeper than your car's limit are marked not passable.</p>
 
-            <label class="route-field-label">Destination</label>
+            <label class="route-field-label">Avoidance Strategy</label>
+            <div class="avoidance-config-card">
+                <div class="avoid-toggle-row">
+                    <div class="toggle-text">
+                        <span class="toggle-title">Strict Avoidance Mode</span>
+                        <p class="toggle-desc">Reroute around *all* water accumulation entirely</p>
+                    </div>
+                    <label class="switch-ui">
+                        <input type="checkbox" id="switch-strict-avoidance" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+                <div class="buffer-range-group">
+                    <div class="buffer-label-row">
+                        <span>Extra Safety Clearance Buffer:</span>
+                        <span id="buffer-val-display"><strong id="buffer-num">5</strong> cm</span>
+                    </div>
+                    <input type="range" id="input-safety-buffer" min="0" max="25" value="5" step="5" class="slider-ui" />
+                </div>
+            </div>
+
+            <label class="route-field-label">Destination Address</label>
             <div class="route-input route-dest-wrap">
                 <i class="fa-solid fa-location-dot pin-red"></i>
                 <input type="text" id="route-destination" placeholder="Type address or place name..." autocomplete="off" />
-                <button type="button" id="btn-search-dest" class="dest-action-btn" title="Search destination">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-                <button type="button" id="btn-pick-map" class="dest-action-btn" title="Pick on map">
-                    <i class="fa-solid fa-map-location-dot"></i>
-                </button>
+                <div class="dest-actions-group">
+                    <button type="button" id="btn-search-dest" class="dest-action-btn" title="Search destination">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <button type="button" id="btn-pick-map" class="dest-action-btn" title="Pick on map">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </button>
+                </div>
             </div>
             <div id="geocode-results" class="geocode-results" hidden></div>
 
@@ -92,26 +121,26 @@
                 }
             </select>
 
-            <button type="button" class="route-secondary-btn demo-route-btn" id="btn-demo-route">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Load Demo Route (Capstone)
-            </button>
-
             <button class="find-route-btn" id="btn-find-route" disabled>
                 <i class="fa-solid fa-route"></i> Find Safe Route
             </button>
+
             <button type="button" class="start-nav-btn" id="btn-start-navigation" hidden>
                 <i class="fa-solid fa-play"></i> Start Navigation
             </button>
+
             <button type="button" class="end-nav-btn" id="btn-end-navigation" hidden>
                 <i class="fa-solid fa-stop"></i> End Navigation
             </button>
-            <button type="button" class="route-secondary-btn" id="btn-refresh-gps">
+
+            <button type="button" class="route-secondary-btn refresh-btn" id="btn-refresh-gps">
                 <i class="fa-solid fa-rotate"></i> Refresh My Location
             </button>
 
             <div id="route-status" class="route-status-box"></div>
             <div id="route-zone-checks" class="route-zone-checks"></div>
             <div id="route-steps" class="route-steps-panel"></div>
+            </div>
         </div>
     </div>
 </section>
@@ -124,122 +153,15 @@
             status = s.Status.ToString().ToLower(), lat = s.Lat, lng = s.Lng, online = s.Online
         })));
         window.__isPickingDestination = false;
+
+        // Dynamic visual feedback update for slider setting
+        document.getElementById('input-safety-buffer')?.addEventListener('input', function(e) {
+            var display = document.getElementById('buffer-num');
+            if(display) display.innerText = e.target.value;
+        });
     </script>
     <script src="~/js/leaflet-map.js"></script>
     <script src="~/js/route-planner.js"></script>
     <script src="~/js/navigation.js"></script>
 }
 
-<style>
-    .route-planner-page { padding: 28px; }
-    .section-header { margin-bottom: 20px; }
-    .section-header h1 { font-size: 28px; font-weight: 700; margin: 0 0 4px 0; }
-    .section-subtitle { font-size: 14px; color: var(--text-muted); margin: 0; max-width: 720px; }
-    .route-planner-grid { grid-template-columns: 1fr 380px; gap: 20px; }
-    .route-map-panel { min-height: 560px; }
-    #floodMap { flex: 1; min-height: 500px; border-radius: 12px; overflow: hidden; }
-
-    /* Card style for the side panel to match screenshot */
-    .driver-route-panel { background: #ffffff; border-radius: 12px; padding: 22px; box-shadow: 0 6px 24px rgba(12, 20, 30, 0.06); }
-    .driver-route-panel .panel-header h3 { margin: 0 0 8px; }
-    .driver-route-panel .route-field-label { margin-top: 16px; }
-    .route-field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin: 12px 0 6px; }
-    .route-input-readonly input { background: var(--gray-bg); cursor: default; }
-    .route-dest-wrap { position: relative; display: flex; align-items: center; }
-    .route-dest-wrap input { flex: 1; padding-right: 72px; }
-    .dest-action-btn {
-        position: absolute; top: 50%; transform: translateY(-50%);
-        background: none; border: none; cursor: pointer; color: #666; padding: 8px;
-    }
-    #btn-search-dest { right: 36px; }
-    #btn-pick-map { right: 6px; }
-    .dest-action-btn:hover { color: var(--blue); }
-    .geocode-results {
-        border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg);
-        max-height: 160px; overflow-y: auto; margin-top: 4px;
-    }
-    .geocode-item {
-        padding: 10px 12px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--border);
-    }
-    .geocode-item:hover { background: var(--gray-bg); }
-    .geocode-item:last-child { border-bottom: none; }
-    .route-select, .route-input-readonly input, .route-dest-wrap input { width: 100%; padding: 12px 14px; margin: 8px 0 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; background: #fff; }
-    .route-select:focus, .route-dest-wrap input:focus { box-shadow: 0 6px 18px rgba(37,99,235,0.08); border-color: #2563eb; outline: none; }
-    .gps-hint { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; }
-    .route-secondary-btn {
-        width: 100%; margin-top: 8px; padding: 12px; border: 1px solid var(--border);
-        border-radius: 10px; background: #f8fafc; cursor: pointer; font-size: 14px; font-weight: 700; color: #0f172a;
-    }
-    .route-secondary-btn:hover { background: var(--gray-bg); }
-    .demo-route-btn {
-        margin-top: 12px; border-color: #93c5fd; color: #2563eb; background: linear-gradient(180deg,#eff6ff,#e0f2fe);
-    }
-    .demo-route-btn:hover { background: linear-gradient(180deg,#dbeafe,#bfdbfe); }
-    .demo-route-btn i { margin-right: 8px; }
-
-    /* Primary Find Route button */
-    .find-route-btn {
-        width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 10px; background: #2563eb; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-        box-shadow: 0 8px 22px rgba(37,99,235,0.14);
-    }
-    .find-route-btn:hover { filter: brightness(0.98); }
-    .find-route-btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
-    .route-status-box {
-        margin-top: 16px; padding: 14px; border-radius: 10px; background: #f3f4f6;
-        font-size: 13px; line-height: 1.5; color: var(--text-main); min-height: 48px; border: 1px solid rgba(15, 23, 42, 0.04);
-    }
-    .route-zone-checks { margin-top: 10px; font-size: 12px; }
-    .zone-check-item {
-        padding: 8px 10px; margin-bottom: 6px; border-radius: 6px; border-left: 3px solid;
-    }
-    .zone-check-pass { background: var(--green-light); border-color: var(--green); }
-    .zone-check-fail { background: var(--red-light); border-color: var(--red); }
-    .route-steps-panel { margin-top: 12px; font-size: 13px; max-height: 220px; overflow-y: auto; }
-    .route-steps-panel h4 { margin: 0 0 8px; font-size: 14px; }
-    .route-steps-list { margin: 0; padding-left: 18px; color: var(--text-muted); }
-    .route-steps-list li.nav-step-active { color: var(--blue); font-weight: 700; }
-    .driver-marker.nav-driving {
-        background: #2563eb; border: 3px solid #fff; box-shadow: 0 2px 12px rgba(37,99,235,0.5);
-    }
-    .route-steps-list span { color: var(--text-main); font-weight: 600; }
-    .dot-blue { color: #2563eb; }
-    .start-nav-btn {
-        width: 100%; margin-top: 8px; padding: 12px; border: none; border-radius: 8px;
-        background: var(--green); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .start-nav-btn:hover { filter: brightness(1.05); }
-    .start-nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .end-nav-btn {
-        width: 100%; margin-top: 8px; padding: 12px; border: none; border-radius: 8px;
-        background: var(--red); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .nav-overlay {
-        position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000;
-        pointer-events: none;
-    }
-    .nav-instruction-card {
-        background: rgba(15, 31, 61, 0.92); color: #fff; border-radius: 12px;
-        padding: 14px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-        pointer-events: auto;
-        max-width: 720px; margin: 0 auto;
-    }
-    .nav-card-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
-    .nav-eta { font-size: 22px; font-weight: 800; color: #60a5fa; }
-    .nav-distance { font-size: 14px; color: #cbd5e1; align-self: flex-end; }
-    .nav-current-instruction { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
-    .nav-next-instruction { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
-    .route-map-panel { position: relative; }
-    .route-map-panel.nav-active .map-canvas { border: 3px solid var(--green); border-radius: 8px; }
-    .nav-reroute-toast {
-        position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%) translateY(20px);
-        background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 24px;
-        font-size: 13px; font-weight: 600; z-index: 1001; opacity: 0; transition: all 0.3s ease;
-        white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-    }
-    .nav-reroute-toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .nav-reroute-toast i { color: #60a5fa; margin-right: 6px; }
-    @@media (max-width: 1024px) {
-        .route-planner-grid { grid-template-columns: 1fr; }
-        .driver-route-panel { padding: 16px; }
-    }
-</style>

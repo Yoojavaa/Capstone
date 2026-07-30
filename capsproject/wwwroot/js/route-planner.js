@@ -309,6 +309,16 @@
         var mapEl = document.getElementById("floodMap");
         if (mapEl) mapEl.style.cursor = "";
         setGpsStatus("Destination set on map. Press Find Safe Route.");
+        // Also ensure route calculation is triggered if user is in navigation mode
+        if (window.__navigation && window.__navigation.isActive && window.__navigation.isActive()) {
+            document.dispatchEvent(new CustomEvent('findSafeRoute', {
+                detail: {
+                    origin: { lat: originInput.dataset.lat, lng: originInput.dataset.lng },
+                    destination: { lat: e.detail.lat, lng: e.detail.lng },
+                    vehicleType: vehicleSelect ? vehicleSelect.value : 'sedan'
+                }
+            }));
+        }
     });
 
     var refreshGpsBtn = document.getElementById("btn-refresh-gps");

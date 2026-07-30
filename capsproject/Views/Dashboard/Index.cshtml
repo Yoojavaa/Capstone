@@ -1,79 +1,39 @@
 @model DriveWise.Models.DashboardViewModel
-@{
-    ViewBag.Title = "Dashboard";
-    ViewBag.UnreadAlerts = Model.UnreadAlerts;
+@using System.Text.Json
+@using capsproject.Services
+
+@section styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="~/css/route-planner.css" />
 }
 
-<!-- ============ STAT CARDS ============ -->
-<section class="stat-grid">
-    <div class="stat-card">
-        <div class="stat-icon icon-blue"><i class="fa-solid fa-water"></i></div>
-        <div class="stat-body">
-            <span class="stat-label">Total Sensors</span>
-            <span class="stat-value">@Model.TotalSensors</span>
-            <span class="stat-sub">Online: @Model.OnlineSensors | Offline: @Model.OfflineSensors</span>
-        </div>
+<section class="page-section route-planner-page">
+    <div class="section-header">
+        <h1>Safe Route Navigation</h1>
+        <p class="section-subtitle">Grab-style navigation that auto-reroutes around flooded streets — calibrated specifically for your vehicle's wading limits.</p>
     </div>
 
-    <div class="stat-card">
-        <div class="stat-icon icon-green"><i class="fa-solid fa-tower-observation"></i></div>
-        <div class="stat-body">
-            <span class="stat-label">Normal (Green)</span>
-            <span class="stat-value text-green">@Model.NormalCount</span>
-            <span class="stat-sub">@($"{Model.NormalPercent}% of Total")</span>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon icon-yellow"><i class="fa-solid fa-triangle-exclamation"></i></div>
-        <div class="stat-body">
-            <span class="stat-label">Warning (Yellow)</span>
-            <span class="stat-value text-yellow">@Model.WarningCount</span>
-            <span class="stat-sub">@($"{Model.WarningPercent}% of Total")</span>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon icon-red"><i class="fa-solid fa-water"></i></div>
-        <div class="stat-body">
-            <span class="stat-label">Danger (Red)</span>
-            <span class="stat-value text-red">@Model.DangerCount</span>
-            <span class="stat-sub">@($"{Model.DangerPercent}% of Total")</span>
-        </div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon icon-red"><i class="fa-solid fa-bell"></i></div>
-        <div class="stat-body">
-            <span class="stat-label">Active Alerts</span>
-            <span class="stat-value text-red">@Model.UnreadAlerts</span>
-            <span class="stat-sub">Warning + Danger zones</span>
-        </div>
-    </div>
-</section>
-
-<!-- ============ MAIN GRID: MAP + SIDE PANEL ============ -->
-<section class="content-grid">
-
-    <div class="left-column">
-
-        <!-- LIVE MAP -->
-        <div class="panel map-panel">
+    <div class="dashboard-grid route-planner-grid">
+        <div class="panel map-panel route-map-panel">
             <div class="panel-header">
                 <div class="panel-title-group">
-                    <h3>Live Flood Map</h3>
-                    <span class="live-badge"><i class="fa-solid fa-circle"></i> LIVE</span>
-                </div>
-                <div class="traffic-toggle">
-                    <span>Traffic Layer</span>
-                    <label class="switch">
-                        <input type="checkbox" />
-                        <span class="slider-pill"></span>
-                    </label>
+                    <h3>Navigation Map</h3>
+                    <span class="live-badge"><i class="fa-solid fa-circle pulse-dot"></i> LIVE</span>
                 </div>
             </div>
 
-            <div class="map-canvas" id="floodMap"></div>
+            <div id="floodMap" class="map-canvas"></div>
+
+            <div id="nav-overlay" class="nav-overlay" hidden>
+                <div class="nav-instruction-card">
+                    <div class="nav-card-top">
+                        <span id="nav-eta" class="nav-eta">-- min</span>
+                        <span id="nav-distance-remaining" class="nav-distance">-- km</span>
+                    </div>
+                    <p id="nav-current-instruction" class="nav-current-instruction">Head to destination</p>
+                    <p id="nav-next-instruction" class="nav-next-instruction">Flood-safe route active</p>
+                </div>
+            </div>
 
             <div class="map-controls">
                 <button class="map-ctrl-btn" aria-label="Fullscreen"><i class="fa-solid fa-expand"></i></button>
@@ -82,163 +42,126 @@
             </div>
 
             <div class="map-legend">
-                <span><i class="fa-solid fa-circle dot-green"></i> Normal (Green)</span>
-                <span><i class="fa-solid fa-circle dot-yellow"></i> Warning (Yellow)</span>
-                <span><i class="fa-solid fa-circle dot-red"></i> Danger (Red)</span>
+                <span><i class="fa-solid fa-circle dot-blue"></i> You are here</span>
+                <span><i class="fa-solid fa-circle dot-green"></i> Safe Route</span>
+                <span><i class="fa-solid fa-circle dot-red"></i> Flooded (Avoided)</span>
             </div>
         </div>
 
-        <!-- BOTTOM ROW: CHART + TABLE -->
-        <div class="bottom-row">
-            <div class="panel chart-panel">
-                <div class="panel-header">
-                    <h3>Water Level Overview <span class="panel-sub">(cm)</span></h3>
-                    <select class="range-select">
-                        <option>Today</option>
-                        <option>This Week</option>
-                        <option>This Month</option>
-                    </select>
-                </div>
-                <div class="chart-wrap">
-                    <canvas id="waterLevelChart" height="220"></canvas>
-                </div>
-                <div class="chart-legend">
-                    <span><i class="fa-solid fa-circle dot-green"></i> Normal (&lt; @Model.NormalThresholdCm cm)</span>
-                    <span><i class="fa-solid fa-circle dot-yellow"></i> Warning (@Model.NormalThresholdCm&ndash;@Model.WarningThresholdCm cm)</span>
-                    <span><i class="fa-solid fa-circle dot-red"></i> Danger (&gt; @Model.WarningThresholdCm cm)</span>
-                </div>
-            </div>
-
-            <div class="panel table-panel">
-                <div class="panel-header">
-                    <h3>Sensor Status</h3>
-                    <a href="@Url.Action("Sensors", "Dashboard")" class="view-all-link">View All</a>
-                </div>
-                <div class="table-scroll">
-                    <table class="sensor-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Location</th>
-                                <th>Water Level</th>
-                                <th>Status</th>
-                                <th>Updated</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var s in Model.Sensors.Take(5))
-                            {
-                                var statusClass = s.Status.ToString().ToLower();
-                                <tr>
-                                    <td><span class="row-id">@s.Code</span></td>
-                                    <td>@s.Location</td>
-                                    <td>@(s.WaterLevelCm) cm</td>
-                                    <td>
-                                        <span class="status-pill pill-@statusClass">@s.Status.ToString().ToUpper()</span>
-                                        <br /><small class="passability-hint">@s.Passability</small>
-                                    </td>
-                                    <td>@s.UpdatedAt.ToString("hh:mm tt")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- RIGHT SIDE PANEL -->
-    <div class="right-column">
-
-        <div class="panel alerts-panel">
+        <div class="panel route-panel driver-route-panel">
             <div class="panel-header">
-                <h3>Recent Alerts</h3>
-                <a href="@Url.Action("Alerts", "Dashboard")" class="view-all-link">View All</a>
+                <h3>Plan Your Route</h3>
             </div>
-            <div class="alert-list">
-                @if (Model.RecentAlerts.Any())
+            <div class="panel-body">
+
+            <label class="route-field-label">Starting Point (Davao Area)</label>
+            <select id="route-origin-select" class="route-select">
+                <option value="">-- Use my GPS location --</option>
+                @foreach (var s in Model.Sensors)
                 {
-                    @foreach (var a in Model.RecentAlerts)
-                    {
-                        var statusClass = a.Status.ToString().ToLower();
-                        <div class="alert-item alert-@statusClass">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            <div class="alert-body">
-                                <span class="alert-loc">@a.Location</span>
-                                <span class="alert-detail">
-                                    @a.WaterLevelCm cm — @a.Passability
-                                    <span class="status-word status-word-@statusClass">(@a.Status.ToString().ToUpper())</span>
-                                </span>
-                            </div>
-                            <span class="alert-time">@a.RaisedAt.ToString("hh:mm tt")</span>
-                        </div>
-                    }
+                    <option value="@s.Location" data-lat="@s.Lat" data-lng="@s.Lng">@s.Location</option>
                 }
-                else
+            </select>
+            <div class="route-input route-input-readonly">
+                <i class="fa-solid fa-location-crosshairs pin-blue"></i>
+                <input type="text" id="route-origin" readonly placeholder="Detecting GPS..." />
+            </div>
+            <p id="gps-status" class="gps-hint">Pick a monitored Davao area above, or allow GPS if you are in Davao.</p>
+
+            <label class="route-field-label">Your Vehicle Type</label>
+            <select id="vehicle-type" class="route-select">
+                @foreach (var v in VehiclePassabilityService.GetAll())
                 {
-                    <p style="padding:12px;color:var(--text-muted);font-size:13px;">All sensors normal. No flood alerts.</p>
+                    <option value="@v.Id" data-max-depth="@v.MaxWadingDepthCm">@v.Name (safe up to @v.MaxWadingDepthCm cm)</option>
                 }
+            </select>
+            <p id="vehicle-hint" class="gps-hint">Flooded roads deeper than your car's limit are marked not passable.</p>
+
+            <label class="route-field-label">Avoidance Strategy</label>
+            <div class="avoidance-config-card">
+                <div class="avoid-toggle-row">
+                    <div class="toggle-text">
+                        <span class="toggle-title">Strict Avoidance Mode</span>
+                        <p class="toggle-desc">Reroute around *all* water accumulation entirely</p>
+                    </div>
+                    <label class="switch-ui">
+                        <input type="checkbox" id="switch-strict-avoidance" checked>
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+                <div class="buffer-range-group">
+                    <div class="buffer-label-row">
+                        <span>Extra Safety Clearance Buffer:</span>
+                        <span id="buffer-val-display"><strong id="buffer-num">5</strong> cm</span>
+                    </div>
+                    <input type="range" id="input-safety-buffer" min="0" max="25" value="5" step="5" class="slider-ui" />
+                </div>
+            </div>
+
+            <label class="route-field-label">Destination Address</label>
+            <div class="route-input route-dest-wrap">
+                <i class="fa-solid fa-location-dot pin-red"></i>
+                <input type="text" id="route-destination" placeholder="Type address or place name..." autocomplete="off" />
+                <div class="dest-actions-group">
+                    <button type="button" id="btn-search-dest" class="dest-action-btn" title="Search destination">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                    <button type="button" id="btn-pick-map" class="dest-action-btn" title="Pick on map">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="geocode-results" class="geocode-results" hidden></div>
+
+            <select id="route-destination-select" class="route-select">
+                <option value="">-- Or pick a monitored area --</option>
+                @foreach (var s in Model.Sensors)
+                {
+                    <option value="@s.Location" data-lat="@s.Lat" data-lng="@s.Lng" data-depth="@s.WaterLevelCm">@s.Location (@s.WaterLevelCm cm)</option>
+                }
+            </select>
+
+            <button class="find-route-btn" id="btn-find-route" disabled>
+                <i class="fa-solid fa-route"></i> Find Safe Route
+            </button>
+
+            <button type="button" class="start-nav-btn" id="btn-start-navigation" hidden>
+                <i class="fa-solid fa-play"></i> Start Navigation
+            </button>
+
+            <button type="button" class="end-nav-btn" id="btn-end-navigation" hidden>
+                <i class="fa-solid fa-stop"></i> End Navigation
+            </button>
+
+            <button type="button" class="route-secondary-btn refresh-btn" id="btn-refresh-gps">
+                <i class="fa-solid fa-rotate"></i> Refresh My Location
+            </button>
+
+            <div id="route-status" class="route-status-box"></div>
+            <div id="route-zone-checks" class="route-zone-checks"></div>
+            <div id="route-steps" class="route-steps-panel"></div>
             </div>
         </div>
-
-        <div class="panel threshold-panel">
-            <h3>Road Passability Thresholds</h3>
-            <p class="threshold-desc">Water levels are classified using C# conditional logic against SQL Server threshold settings.</p>
-            <div class="passability-legend">
-                <div class="pass-item pass-green">
-                    <i class="fa-solid fa-circle"></i>
-                    <div>
-                        <strong>Green — Passable</strong>
-                        <span>&lt; @Model.NormalThresholdCm cm</span>
-                    </div>
-                </div>
-                <div class="pass-item pass-yellow">
-                    <i class="fa-solid fa-circle"></i>
-                    <div>
-                        <strong>Yellow — Caution</strong>
-                        <span>@Model.NormalThresholdCm – @Model.WarningThresholdCm cm</span>
-                    </div>
-                </div>
-                <div class="pass-item pass-red">
-                    <i class="fa-solid fa-circle"></i>
-                    <div>
-                        <strong>Red — Not Passable</strong>
-                        <span>&gt; @Model.WarningThresholdCm cm</span>
-                    </div>
-                </div>
-            </div>
-            <p class="threshold-updated">Last updated: @Model.ServerTime.ToString("MMM dd, hh:mm tt")</p>
-        </div>
-
     </div>
 </section>
 
-@using System.Text.Json
-
-@section styles {
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-}
-
 @section scripts {
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
-        window.__waterLevelLabels = @Html.Raw(JsonSerializer.Serialize(Model.WaterLevelHistory.Select(p => p.TimeLabel)));
-        window.__waterLevelData = @Html.Raw(JsonSerializer.Serialize(Model.WaterLevelHistory.Select(p => p.LevelCm)));
-        window.__normalThreshold = @Model.NormalThresholdCm;
-        window.__warningThreshold = @Model.WarningThresholdCm;
-
-        // Sensor data for Leaflet map
         window.__sensorData = @Html.Raw(JsonSerializer.Serialize(Model.Sensors.Select(s => new {
-            code = s.Code,
-            location = s.Location,
-            waterLevelCm = s.WaterLevelCm,
-            status = s.Status.ToString().ToLower(),
-            lat = s.Lat,
-            lng = s.Lng,
-            online = s.Online
+            code = s.Code, location = s.Location, waterLevelCm = s.WaterLevelCm,
+            status = s.Status.ToString().ToLower(), lat = s.Lat, lng = s.Lng, online = s.Online
         })));
+        window.__isPickingDestination = false;
 
+        // Dynamic visual feedback update for slider setting
+        document.getElementById('input-safety-buffer')?.addEventListener('input', function(e) {
+            var display = document.getElementById('buffer-num');
+            if(display) display.innerText = e.target.value;
+        });
     </script>
     <script src="~/js/leaflet-map.js"></script>
+    <script src="~/js/route-planner.js"></script>
+    <script src="~/js/navigation.js"></script>
 }
+<!-- Styles moved to wwwroot/css/route-planner.css -->

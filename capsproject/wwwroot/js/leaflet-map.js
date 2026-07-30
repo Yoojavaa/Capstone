@@ -199,6 +199,7 @@
     }
 
     function handleFindSafeRoute(e) {
+        console.debug('leaflet-map handleFindSafeRoute called, event detail:', e && e.detail);
         const detail = e.detail;
         if (window.__routeCalcInProgress) return;
 

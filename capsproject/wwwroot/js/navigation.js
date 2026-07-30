@@ -171,15 +171,31 @@
         setGpsStatus(reason);
         showRerouteToast(reason);
 
-        document.dispatchEvent(new CustomEvent("findSafeRoute", {
-            detail: {
-                origin: { lat: lat, lng: lng },
-                destination: { lat: state.destLat, lng: state.destLng },
-                vehicleType: state.vehicleType,
-                isReroute: true,
-                silent: false
+        var evtDetail = {
+            origin: { lat: lat, lng: lng },
+            destination: { lat: state.destLat, lng: state.destLng },
+            vehicleType: state.vehicleType,
+            isReroute: true,
+            silent: false
+        };
+
+        // dispatch the global event and also call the direct handler if available
+        try {
+            console.debug('requestReroute dispatching findSafeRoute', evtDetail);
+            document.dispatchEvent(new CustomEvent('findSafeRoute', { detail: evtDetail }));
+        } catch (e) {
+            console.warn('requestReroute: dispatchEvent failed', e);
+        }
+
+        // If the map handler wasn't registered yet or the event didn't reach it, call the direct stub.
+        if (window.forceFindSafeRoute && typeof window.forceFindSafeRoute === 'function') {
+            try {
+                console.debug('requestReroute calling forceFindSafeRoute fallback');
+                window.forceFindSafeRoute(evtDetail);
+            } catch (err) {
+                console.warn('forceFindSafeRoute failed', err);
             }
-        }));
+        }
     }
 
     function onPositionUpdate(pos) {
