@@ -1,0 +1,40 @@
+@model List<capsproject.Models.AdminAlertSummary>
+@{
+    ViewBag.Title = "Alert Management";
+}
+
+<section class="page-section">
+    <div class="section-header">
+        <h1>Alert Management</h1>
+        <p class="section-subtitle">Track SMS and incident delivery history</p>
+    </div>
+
+    <div class="panel table-panel">
+        <div class="panel-header">
+            <h3>Alert Log</h3>
+        </div>
+        <div class="table-scroll">
+            <table class="sensor-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Recipient</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var alert in Model)
+                    {
+                        <tr>
+                            <td>@alert.SentAt.ToString("yyyy-MM-dd hh:mm tt")</td>
+                            <td>@alert.RecipientPhone</td>
+                            <td>@alert.Message</td>
+                            <td><span class="status-pill pill-@(alert.Success ? "normal" : "danger")">@(alert.Success ? "Success" : "Failed")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewBag.Title - DriveWise</title>
+    <title>@ViewBag.Title - DriveWise Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -18,33 +18,39 @@
                 <div class="brand-icon"><i class="fa-solid fa-droplet"></i></div>
                 <div class="brand-text">
                     <span class="brand-name">DriveWise</span>
-                    <span class="brand-sub">Flood Monitoring & Navigation</span>
+                    <span class="brand-sub">Flood Monitoring Admin Console</span>
                 </div>
             </div>
 
             <nav class="nav-menu">
-                <a href="@Url.Action("Index", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+                <a href="@Url.Action("Overview", "Admin")" class="nav-item">
+                    <i class="fa-solid fa-gauge-high"></i><span>Admin Overview</span>
                 </a>
-                <a href="@Url.Action("Map", "Dashboard")" class="nav-item">
+                <a href="@Url.Action("Map", "Admin")" class="nav-item">
                     <i class="fa-solid fa-location-dot"></i><span>Live Map</span>
                 </a>
-                <a href="@Url.Action("RoutePlanner", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-route"></i><span>Safe Route</span>
+                <a href="@Url.Action("Sensors", "Admin")" class="nav-item">
+                    <i class="fa-solid fa-water"></i><span>Sensor Management</span>
                 </a>
-                <a href="@Url.Action("Sensors", "Dashboard")" class="nav-item">
-                    <i class="fa-solid fa-water"></i><span>Sensors</span>
+                <a href="@Url.Action("Users", "Admin")" class="nav-item">
+                    <i class="fa-solid fa-users"></i><span>User Management</span>
                 </a>
-                <a href="@Url.Action("Alerts", "Dashboard")" class="nav-item">
+                <a href="@Url.Action("Alerts", "Admin")" class="nav-item">
                     <i class="fa-solid fa-bell"></i><span>Alerts</span>
                     <span class="nav-badge" id="navAlertBadge">@(ViewBag.UnreadAlerts ?? 0)</span>
+                </a>
+                <a href="@Url.Action("AuditLogs", "Admin")" class="nav-item">
+                    <i class="fa-solid fa-clipboard-list"></i><span>Audit Logs</span>
+                </a>
+                <a href="@Url.Action("Settings", "Admin")" class="nav-item">
+                    <i class="fa-solid fa-gear"></i><span>System Settings</span>
                 </a>
             </nav>
 
             <div class="sidebar-footer">
                 <div class="system-status-card">
                     <span class="status-title">System Status</span>
-                    <span class="status-line"><i class="fa-solid fa-circle status-dot"></i> Real-time monitoring active</span>
+                    <span class="status-line"><i class="fa-solid fa-circle status-dot"></i> Admin monitoring active</span>
                 </div>
                 <div class="clock-card">
                     <span class="clock-time" id="clockTime">--:--:-- --</span>
@@ -57,22 +63,22 @@
             <header class="topbar">
                 <div class="topbar-left">
                     <button class="icon-btn" id="sidebarToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
-                    <span class="welcome-text">Welcome, @(User.FindFirst("FullName")?.Value ?? "Driver")</span>
+                    <span class="welcome-text">Welcome, @(User.FindFirst("FullName")?.Value ?? "Admin")</span>
                 </div>
                 <div class="topbar-right">
                     <div class="city-select">
                         <i class="fa-solid fa-location-dot"></i>
                         <span>Davao City</span>
                     </div>
-                    <button class="icon-btn bell-btn" aria-label="Notifications" onclick="location.href='@Url.Action("Alerts", "Dashboard")'">
+                    <button class="icon-btn bell-btn" aria-label="Notifications" onclick="location.href='@Url.Action("Alerts", "Admin")'">
                         <i class="fa-solid fa-bell"></i>
                         <span class="bell-count" id="bellAlertCount">@(ViewBag.UnreadAlerts ?? 0)</span>
                     </button>
                     <div class="user-chip">
-                        <div class="avatar"><i class="fa-solid fa-car"></i></div>
+                        <div class="avatar"><i class="fa-solid fa-shield-halved"></i></div>
                         <div class="user-meta">
                             <span class="user-name">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
-                            <span class="user-role">Driver</span>
+                            <span class="user-role">Admin</span>
                         </div>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
                             @Html.AntiForgeryToken()

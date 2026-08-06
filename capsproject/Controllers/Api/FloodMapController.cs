@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace capsproject.Controllers.Api
 {
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = "Driver,Admin")]
     [ApiController]
     [Route("api/flood")]
     public class FloodMapController : ControllerBase

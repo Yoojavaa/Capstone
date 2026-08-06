@@ -44,5 +44,9 @@ namespace capsproject.Models
 
         [Display(Name = "Receive SMS flood alerts")]
         public bool AlertSmsEnabled { get; set; } = true;
+
+        [Required]
+        [Display(Name = "Car brand and model")]
+        public string VehicleProfileId { get; set; } = string.Empty;
     }
 }

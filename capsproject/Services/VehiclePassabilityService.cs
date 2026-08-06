@@ -6,13 +6,13 @@ namespace capsproject.Services
     {
         private static readonly List<VehicleProfile> Profiles = new()
         {
-            new() { Id = "motorcycle", Name = "Motorcycle", MaxWadingDepthCm = 20, Icon = "fa-motorcycle" },
-            new() { Id = "sedan", Name = "Sedan", MaxWadingDepthCm = 25, Icon = "fa-car" },
-            new() { Id = "hatchback", Name = "Hatchback", MaxWadingDepthCm = 30, Icon = "fa-car-side" },
-            new() { Id = "suv", Name = "SUV", MaxWadingDepthCm = 40, Icon = "fa-truck-pickup" },
-            new() { Id = "pickup", Name = "Pickup Truck", MaxWadingDepthCm = 50, Icon = "fa-truck-pickup" },
-            new() { Id = "van", Name = "Van", MaxWadingDepthCm = 35, Icon = "fa-van-shuttle" },
-            new() { Id = "truck", Name = "Heavy Truck", MaxWadingDepthCm = 60, Icon = "fa-truck" },
+            new() { Id = "yamaha-nmax", Brand = "Yamaha", Model = "NMAX", Name = "Motorcycle", MaxWadingDepthCm = 20, Icon = "fa-motorcycle" },
+            new() { Id = "toyota-vios", Brand = "Toyota", Model = "Vios", Name = "Sedan", MaxWadingDepthCm = 25, Icon = "fa-car" },
+            new() { Id = "honda-brio", Brand = "Honda", Model = "Brio", Name = "Hatchback", MaxWadingDepthCm = 30, Icon = "fa-car-side" },
+            new() { Id = "toyota-fortuner", Brand = "Toyota", Model = "Fortuner", Name = "SUV", MaxWadingDepthCm = 40, Icon = "fa-truck-pickup" },
+            new() { Id = "ford-ranger", Brand = "Ford", Model = "Ranger", Name = "Pickup Truck", MaxWadingDepthCm = 50, Icon = "fa-truck-pickup" },
+            new() { Id = "toyota-hiace", Brand = "Toyota", Model = "HiAce", Name = "Van", MaxWadingDepthCm = 35, Icon = "fa-van-shuttle" },
+            new() { Id = "isuzu-elf", Brand = "Isuzu", Model = "ELF", Name = "Heavy Truck", MaxWadingDepthCm = 60, Icon = "fa-truck" },
         };
 
         public static IReadOnlyList<VehicleProfile> GetAll() => Profiles;

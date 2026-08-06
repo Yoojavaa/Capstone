@@ -69,13 +69,71 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<DriveWiseContext>();
-    db.Database.Migrate();
-    await DbSeeder.SeedAsync(db);
+    var serviceProvider = scope.ServiceProvider;
+    var db = serviceProvider.GetRequiredService<DriveWiseContext>();
 
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    if (!await roleManager.RoleExistsAsync("Driver"))
-        await roleManager.CreateAsync(new IdentityRole("Driver"));
+    try
+    {
+        await db.Database.MigrateAsync();
+        await EnsureAuditLogsTableAsync(db);
+        await DbSeeder.SeedAsync(db);
+
+        var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        if (!await roleManager.RoleExistsAsync("Driver"))
+        {
+            await roleManager.CreateAsync(new IdentityRole("Driver"));
+        }
+
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            await roleManager.CreateAsync(new IdentityRole("Admin"));
+        }
+
+        var adminSection = app.Configuration.GetSection("AdminAccount");
+        var adminEmail = adminSection["Email"];
+        var adminPassword = adminSection["Password"];
+        if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+        {
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+            if (adminUser == null)
+            {
+                adminUser = new ApplicationUser
+                {
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    FullName = adminSection["FullName"] ?? "Administrator",
+                    PhoneNumber = adminSection["PhoneNumber"],
+                    EmailConfirmed = true,
+                    PhoneNumberConfirmed = true
+                };
+
+                var createResult = await userManager.CreateAsync(adminUser, adminPassword);
+                if (!createResult.Succeeded)
+                {
+                    var errors = string.Join("; ", createResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to create admin account: {errors}");
+                }
+            }
+
+            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+            {
+                var addRoleResult = await userManager.AddToRoleAsync(adminUser, "Admin");
+                if (!addRoleResult.Succeeded)
+                {
+                    var errors = string.Join("; ", addRoleResult.Errors.Select(e => e.Description));
+                    throw new InvalidOperationException($"Failed to assign Admin role: {errors}");
+                }
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        var logger = serviceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
+        logger.LogError(ex, "Error while applying migrations or seeding database");
+        throw;
+    }
 }
 
 if (!app.Environment.IsDevelopment())
@@ -106,5 +164,23 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Dashboard}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+static async Task EnsureAuditLogsTableAsync(DriveWiseContext db)
+{
+    await db.Database.ExecuteSqlRawAsync("""
+IF OBJECT_ID(N'[dbo].[AuditLogs]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AuditLogs] (
+        [AuditLogId] bigint NOT NULL IDENTITY(1,1),
+        [CreatedAt] datetime2 NOT NULL,
+        [Actor] nvarchar(max) NOT NULL,
+        [Action] nvarchar(max) NOT NULL,
+        [Target] nvarchar(max) NOT NULL,
+        [Details] nvarchar(max) NOT NULL,
+        CONSTRAINT [PK_AuditLogs] PRIMARY KEY ([AuditLogId])
+    );
+END
+""");
+}
 
 app.Run();

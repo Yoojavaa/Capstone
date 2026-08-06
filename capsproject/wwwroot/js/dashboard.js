@@ -25,25 +25,43 @@
         toggleBtn.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
-            sidebar.classList.toggle("open");
+            // On small screens, open/close using 'open' class (overlay)
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.toggle("open");
+            } else {
+                // On larger screens, toggle collapsed state for a compact sidebar
+                sidebar.classList.toggle("collapsed");
+            }
         });
     }
 
     function setActiveNavItem() {
         var currentPath = window.location.pathname.toLowerCase();
         navItems.forEach(function (item) { item.classList.remove("active"); });
+
         navItems.forEach(function (item) {
-            var href = item.getAttribute("href");
-            if (href) {
-                href = href.toLowerCase();
-                if (currentPath.includes(href.replace(/^\//, "")) || href.includes(currentPath.replace(/^\//, ""))) {
-                    item.classList.add("active");
+            try {
+                var href = item.getAttribute('href');
+                if (!href) return;
+                // Resolve relative URLs to absolute path
+                var linkPath = new URL(href, window.location.origin).pathname.toLowerCase();
+                if (linkPath === "/" && (currentPath === "/" || currentPath === "")) {
+                    item.classList.add('active');
+                } else if (currentPath === linkPath || currentPath.startsWith(linkPath) || linkPath.startsWith(currentPath)) {
+                    item.classList.add('active');
                 }
+            } catch (err) {
+                // ignore malformed hrefs
             }
         });
-        if (!document.querySelector(".nav-item.active")) {
-            var monitoring = document.querySelector('.nav-item[href*="Dashboard/Index"], .nav-item[href*="Dashboard"]');
-            if (monitoring) monitoring.classList.add("active");
+
+        if (!document.querySelector('.nav-item.active')) {
+            // fallback to Dashboard link
+            var dashboardItem = Array.from(navItems).find(function (it) {
+                var h = it.getAttribute('href') || '';
+                return /dashboard/i.test(h);
+            });
+            if (dashboardItem) dashboardItem.classList.add('active');
         }
     }
     setActiveNavItem();

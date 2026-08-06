@@ -1,0 +1,70 @@
+@model List<capsproject.Models.AdminSensorSummary>
+@{
+    ViewBag.Title = "Sensor Management";
+}
+
+@section styles {
+    <style>
+        .admin-action-bar { display:flex; gap:8px; flex-wrap:wrap; }
+        .admin-action-btn {
+            border: 0; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+            cursor: pointer; color: #fff; background: #2563eb;
+        }
+        .admin-action-btn.secondary { background: #6b7280; }
+        .admin-action-btn.danger { background: #dc2626; }
+        .admin-action-btn.success { background: #16a34a; }
+    </style>
+}
+
+<section class="page-section">
+    <div class="section-header">
+        <h1>Sensor Management</h1>
+        <p class="section-subtitle">Review sensor status, location, and latest flood depth readings</p>
+    </div>
+
+    <div class="panel table-panel">
+        <div class="panel-header">
+            <h3>Sensor Inventory</h3>
+        </div>
+        <div class="table-scroll">
+            <table class="sensor-table">
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Active</th>
+                        <th>Elevation</th>
+                        <th>Latest Depth</th>
+                        <th>Status</th>
+                        <th>Coordinates</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sensor in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@sensor.LocationName</strong><br />
+                                <small>@sensor.NodeId</small>
+                            </td>
+                            <td>@(sensor.IsActive ? "Yes" : "No")</td>
+                            <td>@sensor.BaseElevationMeter.ToString("0.00") m</td>
+                            <td>@sensor.LatestWaterDepthCm.ToString("0.0") cm</td>
+                            <td><span class="status-pill pill-@sensor.LatestStatus.ToLower()">@sensor.LatestStatus</span></td>
+                            <td>@(sensor.Latitude?.ToString("0.000000") ?? "n/a"), @(sensor.Longitude?.ToString("0.000000") ?? "n/a")</td>
+                            <td>
+                                <form asp-action="ToggleSensor" asp-controller="Admin" method="post" class="admin-action-bar">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="nodeId" value="@sensor.NodeId" />
+                                    <button type="submit" class="admin-action-btn @(sensor.IsActive ? "danger" : "success")">
+                                        @(sensor.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

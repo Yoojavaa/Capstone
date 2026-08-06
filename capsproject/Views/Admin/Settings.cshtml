@@ -1,0 +1,85 @@
+@model capsproject.Models.AdminSettingsViewModel
+@{
+    ViewBag.Title = "System Settings";
+}
+
+@section styles {
+    <style>
+        .admin-action-bar { display:flex; gap:8px; flex-wrap:wrap; }
+        .admin-action-btn {
+            border: 0; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+            cursor: pointer; color: #fff; background: #2563eb;
+        }
+        .admin-field { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+        .admin-input {
+            border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+            background: #fff;
+        }
+        .settings-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @@media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
+    </style>
+}
+
+@if (TempData["AdminMessage"] is string message)
+{
+    <div class="panel" style="margin-bottom: 18px; border-left: 4px solid var(--green);">
+        @message
+    </div>
+}
+
+<section class="page-section">
+    <div class="section-header">
+        <h1>System Settings</h1>
+        <p class="section-subtitle">SMS recipients and administrative controls</p>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-icon icon-green"><i class="fa-solid fa-sms"></i></div>
+            <div class="stat-body">
+                <span class="stat-label">Active SMS Recipients</span>
+                <span class="stat-value">@Model.ActiveRecipients</span>
+                <span class="stat-sub">Recipients currently receiving alerts</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-grid">
+        <div class="panel table-panel">
+            <div class="panel-header">
+                <h3>Alert Recipients</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="sensor-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Active</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var recipient in Model.Recipients)
+                        {
+                            <tr>
+                                <td>@recipient.Name</td>
+                                <td>@recipient.PhoneNumber</td>
+                                <td>@(recipient.IsActive ? "Yes" : "No")</td>
+                                <td>
+                                    <form asp-action="ToggleRecipient" asp-controller="Admin" method="post" class="admin-action-bar">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="recipientId" value="@recipient.RecipientId" />
+                                        <button type="submit" class="admin-action-btn @(recipient.IsActive ? "secondary" : "success")">
+                                            @(recipient.IsActive ? "Disable" : "Enable")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

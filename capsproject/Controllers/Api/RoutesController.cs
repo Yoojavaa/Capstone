@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace capsproject.Controllers.Api
 {
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = "Driver,Admin")]
     [ApiController]
     [Route("api/[controller]")]
     public class RoutesController : ControllerBase

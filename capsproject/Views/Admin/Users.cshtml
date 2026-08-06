@@ -1,0 +1,79 @@
+@model List<capsproject.Models.AdminUserSummary>
+@{
+    ViewBag.Title = "User Management";
+}
+
+@section styles {
+    <style>
+        .admin-action-bar { display:flex; gap:8px; flex-wrap:wrap; }
+        .admin-action-btn {
+            border: 0; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+            cursor: pointer; color: #fff; background: #2563eb;
+        }
+        .admin-action-btn.secondary { background: #6b7280; }
+        .admin-action-btn.danger { background: #dc2626; }
+        .admin-action-btn.success { background: #16a34a; }
+    </style>
+}
+
+<section class="page-section">
+    <div class="section-header">
+        <h1>User Management</h1>
+        <p class="section-subtitle">Review administrator and driver accounts, roles, and account status</p>
+    </div>
+
+    <div class="panel table-panel">
+        <div class="panel-header">
+            <h3>Accounts</h3>
+        </div>
+        <div class="table-scroll">
+            <table class="sensor-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Roles</th>
+                        <th>Confirmed</th>
+                        <th>Lockout</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@user.FullName</strong><br />
+                                <small>@user.Id</small>
+                            </td>
+                            <td>@user.Email</td>
+                            <td>@user.PhoneNumber</td>
+                            <td>@string.Join(", ", user.Roles)</td>
+                            <td>Email: @(user.EmailConfirmed ? "Yes" : "No")<br />Phone: @(user.PhoneNumberConfirmed ? "Yes" : "No")</td>
+                            <td>@(user.LockoutEnabled ? "Enabled" : "Disabled")</td>
+                            <td>
+                                <div class="admin-action-bar">
+                                    <form asp-action="ToggleUserSms" asp-controller="Admin" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="admin-action-btn @(user.Roles.Contains("Admin") ? "secondary" : "success")">
+                                            @(user.Roles.Contains("Admin") ? "SMS: Admin" : "Toggle SMS")
+                                        </button>
+                                    </form>
+                                    <form asp-action="ToggleUserAdminRole" asp-controller="Admin" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="admin-action-btn @(user.Roles.Contains("Admin") ? "danger" : "success")">
+                                            @(user.Roles.Contains("Admin") ? "Remove Admin" : "Make Admin")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

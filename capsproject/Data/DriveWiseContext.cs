@@ -34,6 +34,8 @@ namespace capsproject.Data
 
         public DbSet<AlertLog> AlertLogs { get; set; }
 
+        public DbSet<AuditLog> AuditLogs { get; set; }
+
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -121,6 +123,10 @@ namespace capsproject.Data
             modelBuilder.Entity<AlertLog>()
 
                 .HasKey(a => a.AlertLogId);
+
+            modelBuilder.Entity<AuditLog>()
+
+                .HasKey(a => a.AuditLogId);
 
         }
 

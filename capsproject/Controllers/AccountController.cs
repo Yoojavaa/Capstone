@@ -23,7 +23,7 @@ namespace capsproject.Controllers
         public IActionResult Login(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("Index", "Dashboard");
+                return RedirectToAction("Overview", "Admin");
 
             ViewData["ReturnUrl"] = returnUrl;
             return View();
@@ -41,7 +41,13 @@ namespace capsproject.Controllers
                 model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
 
             if (result.Succeeded)
+            {
+                var user = await _userManager.FindByEmailAsync(model.Email);
+                if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
+                    return RedirectToAction("Overview", "Admin");
+
                 return RedirectToLocal(returnUrl);
+            }
 
             ModelState.AddModelError(string.Empty, "Invalid email or password.");
             return View(model);
@@ -51,11 +57,7 @@ namespace capsproject.Controllers
         [AllowAnonymous]
         public IActionResult Register(string? returnUrl = null)
         {
-            if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("Index", "Dashboard");
-
-            ViewData["ReturnUrl"] = returnUrl;
-            return View();
+            return RedirectToAction(nameof(Login), new { returnUrl });
         }
 
         [HttpPost]
@@ -63,29 +65,7 @@ namespace capsproject.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
         {
-            ViewData["ReturnUrl"] = returnUrl;
-            if (!ModelState.IsValid) return View(model);
-
-            var user = new ApplicationUser
-            {
-                UserName = model.Email,
-                Email = model.Email,
-                FullName = model.FullName,
-                PhoneNumber = model.PhoneNumber,
-                AlertSmsEnabled = model.AlertSmsEnabled
-            };
-
-            var result = await _userManager.CreateAsync(user, model.Password);
-            if (!result.Succeeded)
-            {
-                foreach (var error in result.Errors)
-                    ModelState.AddModelError(string.Empty, error.Description);
-                return View(model);
-            }
-
-            await _userManager.AddToRoleAsync(user, "Driver");
-            await _signInManager.SignInAsync(user, isPersistent: false);
-            return RedirectToLocal(returnUrl);
+            return RedirectToAction(nameof(Login), new { returnUrl });
         }
 
         [HttpPost]
@@ -108,7 +88,7 @@ namespace capsproject.Controllers
         {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
-            return RedirectToAction("Index", "Dashboard");
+            return RedirectToAction("Overview", "Admin");
         }
     }
 }

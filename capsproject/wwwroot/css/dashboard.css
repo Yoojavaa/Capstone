@@ -53,6 +53,7 @@ button { font-family: inherit; cursor: pointer; }
     top: 0;
     height: 100vh;
     z-index: 1000;
+    transition: width 0.25s ease, box-shadow 0.25s ease;
 }
 
 .brand {
@@ -113,6 +114,29 @@ button { font-family: inherit; cursor: pointer; }
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
+}
+
+/* Collapsed sidebar variant for larger screens */
+.sidebar.collapsed {
+    width: 72px;
+}
+
+.sidebar.collapsed .brand-text {
+    display: none;
+}
+
+.sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sidebar.collapsed .nav-item span {
+    display: none;
+}
+
+.sidebar.collapsed .nav-badge {
+    display: none;
 }
 
 .sidebar-footer { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
