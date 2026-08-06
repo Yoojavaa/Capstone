@@ -1,0 +1,113 @@
+@model capsproject.Models.RegisterViewModel
+@using capsproject.Models
+@{
+    ViewData["Title"] = "Create account";
+    Layout = "_AuthLayout";
+    ViewData["AuthCardClass"] = "auth-card-wide";
+    var vehicleProfiles = ViewBag.VehicleProfiles as IEnumerable<VehicleProfile> ?? Enumerable.Empty<VehicleProfile>();
+}
+
+<div class="auth-hero auth-hero-register">
+    <div class="auth-kicker">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Protected registration</span>
+    </div>
+    <h2>Create your account</h2>
+    <p class="auth-subtitle">Join the DriveWise monitoring portal to manage your profile, set alert preferences, and receive flood updates.</p>
+</div>
+
+<form asp-action="Register" method="post" class="auth-form modern-auth-form register-form">
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+    <div asp-validation-summary="ModelOnly" class="auth-error auth-error-banner"></div>
+
+    <div class="auth-grid-two">
+        <div class="auth-field">
+            <label asp-for="FullName"></label>
+            <div class="auth-input-wrap">
+                <i class="fa-regular fa-user"></i>
+                <input asp-for="FullName" class="auth-input" placeholder="Enter your full name" />
+            </div>
+            <span asp-validation-for="FullName" class="field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="Email"></label>
+            <div class="auth-input-wrap">
+                <i class="fa-regular fa-envelope"></i>
+                <input asp-for="Email" class="auth-input" autocomplete="username" placeholder="name@domain.com" />
+            </div>
+            <span asp-validation-for="Email" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="auth-grid-two">
+        <div class="auth-field">
+            <label asp-for="Password"></label>
+            <div class="auth-input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input asp-for="Password" class="auth-input" autocomplete="new-password" placeholder="Create a strong password" />
+            </div>
+            <span asp-validation-for="Password" class="field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="ConfirmPassword"></label>
+            <div class="auth-input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input asp-for="ConfirmPassword" class="auth-input" autocomplete="new-password" placeholder="Repeat your password" />
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="auth-grid-two">
+        <div class="auth-field">
+            <label asp-for="PhoneNumber"></label>
+            <div class="auth-input-wrap">
+                <i class="fa-solid fa-phone"></i>
+                <input asp-for="PhoneNumber" class="auth-input" autocomplete="tel" placeholder="Optional mobile number" />
+            </div>
+            <span asp-validation-for="PhoneNumber" class="field-error"></span>
+        </div>
+
+        <div class="auth-field">
+            <label asp-for="VehicleProfileId"></label>
+            <div class="auth-input-wrap">
+                <i class="fa-solid fa-car-side"></i>
+                <select asp-for="VehicleProfileId" class="auth-input auth-select">
+                    <option value="">Choose a vehicle profile</option>
+                    @foreach (var profile in vehicleProfiles)
+                    {
+                        <option value="@profile.Id">@profile.DisplayName - @profile.Name (@profile.MaxWadingDepthCm cm)</option>
+                    }
+                </select>
+            </div>
+            <span asp-validation-for="VehicleProfileId" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="auth-options-stack">
+        <label class="auth-checkbox auth-checkbox-modern auth-checkbox-top">
+            <input asp-for="AlertSmsEnabled" />
+            <span>Receive SMS flood alerts</span>
+        </label>
+
+        <label class="auth-checkbox auth-checkbox-modern auth-checkbox-terms">
+            <input asp-for="AcceptTerms" />
+            <span>
+                I agree to the <a href="#" class="auth-inline-link">Terms and Conditions</a> and understand that DriveWise may send operational alerts.
+            </span>
+        </label>
+        <span asp-validation-for="AcceptTerms" class="field-error"></span>
+    </div>
+
+    <button type="submit" class="auth-btn auth-btn-modern">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Create account</span>
+    </button>
+
+    <div class="auth-footer auth-footer-modern">
+        Already have an account? <a href="@Url.Action("Login", "Account")">Sign in</a>
+    </div>
+</form>

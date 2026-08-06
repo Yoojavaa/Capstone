@@ -10,17 +10,22 @@
 
 
 
-<h2>Sign in</h2>
-
-<p class="auth-subtitle">Sign in to the flood monitoring admin console.</p>
+<div class="auth-hero">
 
 
+    <h2>Welcome back</h2>
 
-<form asp-action="Login" method="post">
+    <p class="auth-subtitle">Sign in to the DriveWise flood monitoring portal</p>
+
+</div>
+
+
+
+<form asp-action="Login" method="post" class="auth-form modern-auth-form">
 
     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
 
-    <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+    <div asp-validation-summary="ModelOnly" class="auth-error auth-error-banner"></div>
 
 
 
@@ -28,7 +33,13 @@
 
         <label asp-for="Email"></label>
 
-        <input asp-for="Email" class="auth-input" autocomplete="username" />
+        <div class="auth-input-wrap">
+
+            <i class="fa-regular fa-envelope"></i>
+
+            <input asp-for="Email" class="auth-input" autocomplete="username" placeholder="Enter your email" />
+
+        </div>
 
         <span asp-validation-for="Email" class="field-error"></span>
 
@@ -40,7 +51,13 @@
 
         <label asp-for="Password"></label>
 
-        <input asp-for="Password" class="auth-input" autocomplete="current-password" />
+        <div class="auth-input-wrap">
+
+            <i class="fa-solid fa-lock"></i>
+
+            <input asp-for="Password" class="auth-input" autocomplete="current-password" placeholder="Enter your password" />
+
+        </div>
 
         <span asp-validation-for="Password" class="field-error"></span>
 
@@ -48,17 +65,31 @@
 
 
 
-    <label class="auth-checkbox">
+    <div class="auth-row">
 
-        <input asp-for="RememberMe" />
+        <label class="auth-checkbox auth-checkbox-modern">
 
-        <span asp-for="RememberMe"></span>
+            <input asp-for="RememberMe" />
 
-    </label>
+            <span>Remember me</span>
+
+        </label>
+
+        <a class="auth-link-muted" href="@Url.Action("Register", "Account")">Create account</a>
+
+    </div>
 
 
 
-    <button type="submit" class="auth-btn">Sign in</button>
+    <button type="submit" class="auth-btn auth-btn-modern">
+
+        <i class="fa-solid fa-right-to-bracket"></i>
+
+        <span>Sign in</span>
+
+    </button>
+
+
 
 </form>
 

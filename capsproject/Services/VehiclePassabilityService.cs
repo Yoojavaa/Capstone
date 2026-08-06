@@ -21,7 +21,7 @@ namespace capsproject.Services
         {
             return Profiles.FirstOrDefault(p =>
                 p.Id.Equals(vehicleTypeId, StringComparison.OrdinalIgnoreCase))
-                ?? Profiles.First(p => p.Id == "sedan");
+                ?? Profiles.First();
         }
 
         public static int GetMaxWadingDepthCm(string vehicleTypeId) =>

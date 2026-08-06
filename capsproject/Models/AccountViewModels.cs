@@ -48,5 +48,9 @@ namespace capsproject.Models
         [Required]
         [Display(Name = "Car brand and model")]
         public string VehicleProfileId { get; set; } = string.Empty;
+
+        [Display(Name = "I agree to the Terms and Conditions")]
+        [Range(typeof(bool), "true", "true", ErrorMessage = "You must agree to the Terms and Conditions to create an account.")]
+        public bool AcceptTerms { get; set; }
     }
 }

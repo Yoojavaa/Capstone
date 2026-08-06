@@ -8,7 +8,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>@ViewData["Title"] - DriveWise Admin</title>
+    <title>@ViewData["Title"] - DriveWise Portal</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
 
@@ -30,11 +30,11 @@
 
             <h1>DriveWise</h1>
 
-            <p>Flood Operations Console for Administrators</p>
+            <p>Flood Operations Portal for Users and Administrators</p>
 
         </div>
 
-        <div class="auth-card">
+        <div class="auth-card @((ViewData["AuthCardClass"] as string) ?? string.Empty)">
 
             @RenderBody()
 

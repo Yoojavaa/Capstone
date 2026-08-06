@@ -1,40 +1,160 @@
 @model List<capsproject.Models.AdminAlertSummary>
 @{
     ViewBag.Title = "Alert Management";
+    var alerts = Model ?? new List<capsproject.Models.AdminAlertSummary>();
+    var totalAlerts = alerts.Count;
+    var deliveredAlerts = alerts.Count(a => a.Success);
+    var failedAlerts = totalAlerts - deliveredAlerts;
+    var deliveryRate = totalAlerts == 0 ? 0 : deliveredAlerts * 100.0 / totalAlerts;
+    var latestAlert = alerts.OrderByDescending(a => a.SentAt).FirstOrDefault();
 }
 
-<section class="page-section">
-    <div class="section-header">
-        <h1>Alert Management</h1>
-        <p class="section-subtitle">Track SMS and incident delivery history</p>
+<section class="page-section admin-alerts-shell">
+    <div class="alerts-hero-card">
+        <div class="alerts-hero-copy">
+            <div class="alerts-eyebrow">
+                <i class="fa-solid fa-bell"></i>
+                <span>Notification Operations</span>
+            </div>
+            <h1>Alert Management</h1>
+            <p class="alerts-hero-text">
+                Monitor SMS delivery performance, spot failures early, and keep incident communication polished and reliable.
+            </p>
+            <div class="alerts-hero-pills">
+                <span class="hero-pill hero-pill-primary"><i class="fa-solid fa-layer-group"></i>@totalAlerts total alerts</span>
+                <span class="hero-pill"><i class="fa-solid fa-circle-check"></i>@deliveryRate.ToString("0.#")% delivery</span>
+                <span class="hero-pill"><i class="fa-regular fa-clock"></i>@(latestAlert?.SentAt.ToString("MMM d, h:mm tt") ?? "No recent activity")</span>
+            </div>
+        </div>
+
+        <div class="alerts-hero-actions">
+            <a class="shad-btn shad-btn-ghost" href="@Url.Action("AuditLogs", "Admin")">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Audit logs</span>
+            </a>
+            <a class="shad-btn shad-btn-primary" href="@Url.Action("Alerts", "Admin")">
+                <i class="fa-solid fa-rotate"></i>
+                <span>Refresh feed</span>
+            </a>
+        </div>
     </div>
 
-    <div class="panel table-panel">
-        <div class="panel-header">
-            <h3>Alert Log</h3>
+    <div class="metric-grid">
+        <div class="metric-card">
+            <span class="metric-label">Total alerts</span>
+            <span class="metric-value">@totalAlerts</span>
+            <span class="metric-caption">Across all delivery attempts</span>
         </div>
-        <div class="table-scroll">
-            <table class="sensor-table">
-                <thead>
-                    <tr>
-                        <th>Time</th>
-                        <th>Recipient</th>
-                        <th>Message</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var alert in Model)
-                    {
-                        <tr>
-                            <td>@alert.SentAt.ToString("yyyy-MM-dd hh:mm tt")</td>
-                            <td>@alert.RecipientPhone</td>
-                            <td>@alert.Message</td>
-                            <td><span class="status-pill pill-@(alert.Success ? "normal" : "danger")">@(alert.Success ? "Success" : "Failed")</span></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="metric-card metric-card-success">
+            <span class="metric-label">Delivered</span>
+            <span class="metric-value">@deliveredAlerts</span>
+            <span class="metric-caption">Messages received successfully</span>
         </div>
+        <div class="metric-card metric-card-danger">
+            <span class="metric-label">Failed</span>
+            <span class="metric-value">@failedAlerts</span>
+            <span class="metric-caption">Needs review or resend</span>
+        </div>
+        <div class="metric-card metric-card-neutral">
+            <span class="metric-label">Latest activity</span>
+            <span class="metric-value">@(latestAlert?.SentAt.ToString("hh:mm tt") ?? "--:--")</span>
+            <span class="metric-caption">Most recent SMS event</span>
+        </div>
+    </div>
+
+    <div class="alerts-layout">
+        <div class="panel alerts-table-panel">
+            <div class="panel-header alerts-panel-header">
+                <div>
+                    <h3>Delivery timeline</h3>
+                    <p class="panel-subtitle">A refined audit of system-generated alerts</p>
+                </div>
+                <span class="table-count">@totalAlerts records</span>
+            </div>
+
+            @if (alerts.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa-regular fa-bell-slash"></i></div>
+                    <h4>No alerts yet</h4>
+                    <p>Once SMS notifications are sent, they will appear here with recipient, message, and status details.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-scroll alerts-table-scroll">
+                    <table class="alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Recipient</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var alert in alerts)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="table-time">
+                                            <span class="table-time-main">@alert.SentAt.ToString("MMM d")</span>
+                                            <span class="table-time-sub">@alert.SentAt.ToString("hh:mm tt")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="recipient-chip">@alert.RecipientPhone</span>
+                                    </td>
+                                    <td>
+                                        <div class="message-cell" title="@alert.Message">
+                                            @alert.Message
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-pill status-pill-@(alert.Success ? "success" : "danger")">
+                                            <i class="fa-solid @(alert.Success ? "fa-circle-check" : "fa-triangle-exclamation")"></i>
+                                            @(alert.Success ? "Delivered" : "Failed")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <aside class="panel alerts-insight-panel">
+            <div class="panel-header alerts-panel-header">
+                <div>
+                    <h3>Delivery insight</h3>
+                    <p class="panel-subtitle">Quick read on alert health</p>
+                </div>
+            </div>
+
+            <div class="insight-stack">
+                <div class="insight-card">
+                    <span class="insight-label">Delivery rate</span>
+                    <span class="insight-value">@deliveryRate.ToString("0.#")%</span>
+                    <span class="insight-note">Higher values mean fewer communication gaps.</span>
+                </div>
+
+                <div class="insight-card">
+                    <span class="insight-label">Latest recipient</span>
+                    <span class="insight-value">@(latestAlert?.RecipientPhone ?? "N/A")</span>
+                    <span class="insight-note">Most recent SMS destination.</span>
+                </div>
+
+                <div class="insight-card">
+                    <span class="insight-label">Latest message</span>
+                    <span class="insight-note insight-message">@(latestAlert?.Message ?? "No alert messages have been logged yet.")</span>
+                </div>
+
+                <div class="insight-card insight-card-accent">
+                    <span class="insight-label">Recommended action</span>
+                    <span class="insight-note">Review failed deliveries, verify Twilio credentials, and resend important notices when needed.</span>
+                </div>
+            </div>
+        </aside>
     </div>
 </section>
